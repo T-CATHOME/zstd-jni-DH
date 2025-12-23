@@ -16,7 +16,8 @@ jobs:
           submodules: recursive
       - name: Install python
         run: |
-          apt install python3
+          sudo apt update
+          sudo apt install python3
       - name: Replace
         run: |
           python3 ./replace.py
