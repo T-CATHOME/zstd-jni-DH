@@ -1,4 +1,5 @@
-name: Build for DH android
+
+name: Build DH Android 1.6.0-1
 
 on:
   pull_request:
@@ -9,23 +10,43 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
+      # Checkout FCL fork: obtain Android adaptation scripts
+      - name: Checkout FCL adaptation
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      # Checkout upstream zstd-jni 1.6.0-1
+      - name: Checkout upstream zstd-jni
+        uses: actions/checkout@v4
+        with:
+          repository: luben/zstd-jni
+          ref: v1.6.0-1
+          path: upstream
+          fetch-depth: 0
           submodules: recursive
-      - name: Install python
+
+      - name: Install Python
         run: |
           sudo apt update
-          sudo apt install python3
-      - name: Replace
+          sudo apt install -y python3
+
+      # Apply FCL's DH-specific JNI modifications
+      - name: Apply DH modifications
+        working-directory: upstream
         run: |
-          python3 ./replace.py
+          python3 ../replace.py
+
+      # Build Android ARM64 library
       - name: Build
+        working-directory: upstream
         run: |
-          bash ./build.sh
+          bash ../build.sh
+
+      # Upload
       - name: Upload
         uses: actions/upload-artifact@v4
         with:
-          name: zstd-jni_dh
-          path: ./build/*.so
+          name: zstd-jni_dh-1.6.0-1-android-arm64
+          path: upstream/build/*.so
+          if-no-files-found: error
